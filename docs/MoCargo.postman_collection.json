@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "MoCargo REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"operator@mocargo.test\",\n  \"password\": \"password\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Shipments",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/shipments",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Add Tracking Event",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/shipments/1/tracking",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"location_name\": \"Suez Canal Checkpoint\",\n  \"description\": \"Vessel transiting Suez Canal.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Carriers",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/carriers",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "List Locations",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/locations",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    }
+  ]
+}
