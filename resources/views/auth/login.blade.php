@@ -41,7 +41,6 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-orange-100">
-            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Akun Demo Cepat (sandi: <code>password</code>)</div>
             <div class="grid grid-cols-3 gap-2 text-xs">
                 <button type="button" onclick="fillDemo('admin@mocargo.test')" class="py-2 px-2 rounded-xl bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 transition">Admin</button>
                 <button type="button" onclick="fillDemo('operator@mocargo.test')" class="py-2 px-2 rounded-xl bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 transition">Operator</button>
