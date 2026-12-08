@@ -44,9 +44,9 @@
     @endphp
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Sidebar -->
-        <aside class="lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-orange-100 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="mocargo-gradient px-6 py-5 text-white flex items-center justify-between">
+        <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:self-start bg-white border-b lg:border-b-0 lg:border-r border-orange-100 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col min-h-0 flex-1">
+                <div class="mocargo-gradient px-6 py-5 text-white flex items-center justify-between shrink-0">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
                         <span class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-lg">M</span>
                         <div>
@@ -56,7 +56,7 @@
                     </a>
                 </div>
 
-                <nav class="p-4 space-y-1 text-sm font-medium">
+                <nav class="p-4 space-y-1 text-sm font-medium overflow-y-auto flex-1">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-orange-50 hover:text-orange-700' }}">
                         <span>Dasbor</span>
                     </a>
@@ -94,7 +94,7 @@
                 </nav>
             </div>
 
-            <div class="p-4 border-t border-orange-100 bg-orange-50/50">
+            <div class="p-4 border-t border-orange-100 bg-orange-50/50 shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="min-w-0">
                         <div class="text-sm font-semibold text-slate-800 truncate">{{ auth()->user()->name }}</div>
