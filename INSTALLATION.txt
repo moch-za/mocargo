@@ -1,0 +1,174 @@
+================================================================================
+PANDUAN INSTALASI PROYEK MOCARGO
+Platform Visibilitas & Pelacakan Pengiriman Global (Laravel 10 + MySQL)
+================================================================================
+
+1. PRASYARAT SISTEM
+--------------------------------------------------------------------------------
+Pastikan perangkat sudah terpasang software berikut:
+- PHP >= 8.2 (sesuai composer.json; ekstensi aktif: pdo_mysql, mbstring, openssl,
+  tokenizer, xml, ctype, json, bcmath, curl, fileinfo)
+- Composer >= 2.x
+- MySQL >= 8.0 (bisa menggunakan Laragon, XAMPP, atau MySQL Server terpisah)
+- Git
+
+
+2. CLONE REPOSITORY
+--------------------------------------------------------------------------------
+Jalankan perintah berikut di terminal / Command Prompt / PowerShell:
+
+    git clone https://github.com/moch-za/mocargo.git
+    cd mocargo
+
+
+3. INSTALASI DEPENDENSI PHP (COMPOSER)
+--------------------------------------------------------------------------------
+Jalankan perintah:
+
+    composer install
+
+*Catatan: Jika di komputer lokal masih memakai PHP 8.1 (seperti bawaan Laragon
+tertentu), gunakan opsi berikut atau aktifkan PHP 8.2+ di Laragon:*
+
+    composer install --ignore-platform-req=php
+
+
+4. KONFIGURASI ENVIRONMENT (.env)
+--------------------------------------------------------------------------------
+Salin file .env.example menjadi .env:
+
+  - Windows (CMD/PowerShell):
+    copy .env.example .env
+
+  - Linux / macOS / Git Bash:
+    cp .env.example .env
+
+Lalu generate Application Key Laravel:
+
+    php artisan key:generate
+
+Buka file .env dan sesuaikan konfigurasi database MySQL Anda:
+
+    APP_NAME=MoCargo
+    APP_ENV=local
+    APP_DEBUG=true
+    APP_URL=http://localhost:8000
+
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=mocargo
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+(Opsional) Pengaturan ambang batas delay dan API eksternal di .env:
+    MOCARGO_DELAY_LOW_MAX_HOURS=6
+    MOCARGO_DELAY_MEDIUM_MAX_HOURS=24
+    MOCARGO_DELAY_ALERT_THRESHOLD_HOURS=12
+    MOCARGO_EXTERNAL_API_TIMEOUT=5
+
+
+5. BUAT DATABASE, MIGRASI & SEED DATA DEMO
+--------------------------------------------------------------------------------
+Pastikan service MySQL sudah berjalan, lalu buat database bernama `mocargo`
+(dan `mocargo_test` jika ingin menjalankan automated test):
+
+    mysql -u root -e "CREATE DATABASE IF NOT EXISTS mocargo;"
+    mysql -u root -e "CREATE DATABASE IF NOT EXISTS mocargo_test;"
+
+Atau buat secara manual melalui phpMyAdmin / HeidiSQL / TablePlus.
+
+Setelah database siap, jalankan migrasi tabel dan seeder data awal:
+
+    php artisan migrate --seed
+
+Jika ingin mereset ulang seluruh database dari awal:
+
+    php artisan migrate:fresh --seed
+
+
+6. MENJALANKAN APLIKASI
+--------------------------------------------------------------------------------
+Cara A — Menggunakan Laravel Development Server:
+
+    php artisan serve
+
+Lalu buka browser dan akses:
+    http://127.0.0.1:8000
+
+Cara B — Menggunakan Laragon (Virtual Host):
+1. Pastikan folder project berada di C:\laragon\www\mocargo (atau D:\laragon\www\mocargo).
+2. Klik "Start All" di Laragon.
+3. Akses melalui browser:
+   http://mocargo.test
+
+
+7. AKUN DEMO & DATA UJI COBA
+--------------------------------------------------------------------------------
+Password untuk semua akun demo di bawah ini adalah: password
+
+- Administrator:
+  Email    : admin@mocargo.test
+  Password : password
+  Hak Akses: Kelola pengguna/peran, karier, lokasi, pengaturan delay, audit log,
+             dan seluruh pengiriman.
+
+- Logistics Operator:
+  Email    : operator@mocargo.test
+  Password : password
+  Hak Akses: Buat & ubah pengiriman, tambah event pelacakan, kelola kendala.
+
+- Customer (Pelanggan 1 - PT Nusantara Retail):
+  Email    : customer@mocargo.test
+  Password : password
+  Hak Akses: Lihat pengiriman milik sendiri, timeline, peta rute, dan notifikasi.
+
+- Customer (Pelanggan 2 - Pacific Tech Imports):
+  Email    : customer2@mocargo.test
+  Password : password
+
+Nomor Pengiriman Demo untuk Quick Track di Halaman Depan:
+- MCG-2026-0001 (IN_TRANSIT, Delay HIGH +36 jam, Customs Hold)
+- MCG-2026-0002 (IN_TRANSIT, Tepat Waktu)
+- MCG-2026-0003 (DELIVERED, Tepat Waktu)
+- MCG-2026-0004 (IN_TRANSIT, Delay MEDIUM +14 jam, Weather Delay)
+- MCG-2026-0005 (BOOKED, Delay LOW +4 jam)
+- MCG-2026-0006 (PICKED_UP, Tepat Waktu)
+
+
+8. MENJALANKAN AUTOMATED TESTS (PHPUNIT)
+--------------------------------------------------------------------------------
+Pastikan database `mocargo_test` sudah dibuat di MySQL (lihat langkah 5),
+karena phpunit.xml dikonfigurasi memakai DB_DATABASE=mocargo_test.
+
+Jalankan seluruh test suite:
+
+    php artisan test
+
+Atau langsung via PHPUnit:
+
+    php vendor/phpunit/phpunit/phpunit
+
+
+9. DOKUMENTASI REST API & ARSITEKTUR
+--------------------------------------------------------------------------------
+- Dokumentasi Arsitektur & ERD : docs/ARCHITECTURE.md
+- Koleksi Postman REST API     : docs/MoCargo.postman_collection.json
+- Dokumentasi Utama            : README.md
+
+
+10. TROUBLESHOOTING UMUM
+--------------------------------------------------------------------------------
+1. Error "SQLSTATE[HY000] [2002] Connection refused":
+   -> Pastikan MySQL Server di Laragon/XAMPP sudah dijalankan.
+
+2. Error tampilan / route lama masih muncul setelah update kode:
+   -> Jalankan: php artisan optimize:clear
+
+3. Error "No application encryption key has been specified":
+   -> Jalankan: php artisan key:generate
+
+4. Peta atau cuaca Open-Meteo tidak termuat:
+   -> Pastikan perangkat terhubung ke internet karena Leaflet tile OpenStreetMap
+      dan Open-Meteo API diakses secara online.
+================================================================================
