@@ -14,6 +14,15 @@
         .mocargo-hero-bg {
             background: radial-gradient(circle at top right, #ffedd5 0%, #fff7ed 40%, #ffffff 100%);
         }
+                body {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, textarea, [contenteditable="true"], .boleh-salin {
+            -webkit-user-select: text;
+            user-select: text;
+        }
     </style>
 </head>
 <body class="mocargo-hero-bg min-h-screen text-slate-800 antialiased">
@@ -45,5 +54,14 @@
     </footer>
 
     @stack('scripts')
+        <script>
+      ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(function (jenis) {
+        document.addEventListener(jenis, function (e) {
+          const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+          if (el && el.closest('input, textarea, [contenteditable="true"], .boleh-salin')) return;
+          e.preventDefault();
+        });
+      });
+    </script>
 </body>
 </html>
