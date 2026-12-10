@@ -30,6 +30,15 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
+        body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"], .boleh-salin {
+    -webkit-user-select: text;
+    user-select: text;
+}
         .mocargo-gradient {
             background: linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fb923c 100%);
         }
@@ -135,5 +144,14 @@
     </div>
 
     @stack('scripts')
+    <script>
+  ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(function (jenis) {
+    document.addEventListener(jenis, function (e) {
+      const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+      if (el && el.closest('input, textarea, [contenteditable="true"], .boleh-salin')) return;
+      e.preventDefault();
+    });
+  });
+</script>
 </body>
 </html>
