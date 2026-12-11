@@ -218,6 +218,27 @@
             </form>
         </div>
     @endif
+
+    @if(auth()->user()->isCustomer() && count($allowedNextStatuses) > 0)
+        <form method="POST" action="{{ route('shipments.status.update', $shipment) }}" class="bg-white rounded-2xl p-6 border border-orange-100 shadow-sm space-y-4">
+            @csrf
+            @method('PATCH')
+            <h2 class="font-bold text-slate-800">Perbarui Status Pengiriman</h2>
+            <div>
+                <label for="status" class="block text-xs font-semibold text-slate-600 mb-1">Status Berikutnya</label>
+                <select id="status" name="status" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    @foreach($allowedNextStatuses as $next)
+                        <option value="{{ $next }}" @selected(old('status') === $next)>{{ $next }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="status-description" class="block text-xs font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+                <textarea id="status-description" name="description" rows="2" maxlength="1000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">{{ old('description') }}</textarea>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl mocargo-gradient text-white font-bold text-sm">Simpan Status</button>
+        </form>
+    @endif
 </div>
 @endsection
 

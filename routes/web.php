@@ -45,6 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/shipments/{shipment}/tracking', [ShipmentController::class, 'storeTracking'])
         ->middleware('role:admin,operator')
         ->name('shipments.tracking.store');
+    Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])
+        ->name('shipments.status.update');
     Route::post('/shipments/{shipment}/exceptions', [ShipmentController::class, 'storeException'])
         ->middleware('role:admin,operator')
         ->name('shipments.exceptions.store');

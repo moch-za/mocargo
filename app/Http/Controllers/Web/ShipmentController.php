@@ -216,6 +216,27 @@ class ShipmentController extends Controller
         return redirect()->route('shipments.show', $shipment)->with('success', 'Tracking event appended to timeline.');
     }
 
+    public function updateStatus(Request $request, Shipment $shipment): RedirectResponse
+    {
+        $this->authorize('updateStatus', $shipment);
+
+        $allowedNextStatuses = ShipmentService::ALLOWED_TRANSITIONS[$shipment->current_status] ?? [];
+        $validated = $request->validate([
+            'status' => ['required', Rule::in($allowedNextStatuses)],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $this->trackingService->addTrackingEvent($shipment, [
+            'event_type' => TrackingEvent::TYPE_STATUS_UPDATE,
+            'status' => $validated['status'],
+            'location_name' => $shipment->latestTrackingEvent()->value('location_name')
+                ?? $shipment->origin()->value('name'),
+            'description' => $validated['description'] ?? 'Status diperbarui oleh pelanggan.',
+        ], $request->user());
+
+        return redirect()->route('shipments.show', $shipment)->with('success', 'Status pengiriman berhasil diperbarui.');
+    }
+
     public function storeException(Request $request, Shipment $shipment): RedirectResponse
     {
         $this->authorize('manageException', $shipment);

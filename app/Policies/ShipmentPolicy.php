@@ -41,6 +41,12 @@ class ShipmentPolicy
         return $user->canManageOperations();
     }
 
+    public function updateStatus(User $user, Shipment $shipment): bool
+    {
+        return $user->canManageOperations()
+            || ($user->isCustomer() && $shipment->customer_id === $user->id);
+    }
+
     public function manageException(User $user, Shipment $shipment): bool
     {
         return $user->canManageOperations();

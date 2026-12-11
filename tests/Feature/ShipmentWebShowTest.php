@@ -79,5 +79,46 @@ class ShipmentWebShowTest extends TestCase
         $response->assertSee('MCG-TEST-003');
         $response->assertSee('shipmentMap');
         $response->assertSee('Checkpoint West Jakarta');
+        $response->assertSee('Perbarui Status Pengiriman');
+
+        $otherCustomer = User::create([
+            'name' => 'Customer Lain',
+            'email' => 'other-customer@test.local',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $this->actingAs($otherCustomer)
+            ->patch("/shipments/{$shipment->id}/status", ['status' => Shipment::STATUS_DELIVERED])
+            ->assertForbidden();
+
+        $this->actingAs($customer)
+            ->from("/shipments/{$shipment->id}")
+            ->patch("/shipments/{$shipment->id}/status", ['status' => Shipment::STATUS_CANCELLED])
+            ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('shipments', [
+            'id' => $shipment->id,
+            'current_status' => 'IN_TRANSIT',
+        ]);
+
+        $this->actingAs($customer)
+            ->patch("/shipments/{$shipment->id}/status", [
+                'status' => Shipment::STATUS_DELIVERED,
+                'description' => 'Barang sudah diterima.',
+            ])
+            ->assertRedirect("/shipments/{$shipment->id}");
+
+        $this->assertDatabaseHas('shipments', [
+            'id' => $shipment->id,
+            'current_status' => Shipment::STATUS_DELIVERED,
+        ]);
+        $this->assertDatabaseHas('tracking_events', [
+            'shipment_id' => $shipment->id,
+            'event_type' => TrackingEvent::TYPE_STATUS_UPDATE,
+            'status' => Shipment::STATUS_DELIVERED,
+            'description' => 'Barang sudah diterima.',
+            'created_by' => $customer->id,
+        ]);
     }
 }
